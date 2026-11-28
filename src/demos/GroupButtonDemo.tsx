@@ -1,5 +1,5 @@
 import { CaretDownIcon } from "@phosphor-icons/react";
-import { Button, GroupButton, IconButton } from "../components";
+import { Button, GroupButton, IconButton, Select } from "../components";
 import {
   colorOptions,
   fillOptions,
@@ -10,6 +10,12 @@ import {
   DemoPage,
   DemoSection,
 } from "./DemoLayout";
+
+const statusOptions = [
+  { label: "All", value: "all" },
+  { label: "Open", value: "open" },
+  { label: "Done", value: "done" },
+];
 
 export const GroupButtonDemo = () => {
   return (
@@ -46,6 +52,28 @@ export const GroupButtonDemo = () => {
             colorMode={colorOptions.primary}
             fill={fillOptions.tonal}
             size={sizeOptions.medium}
+          />
+        </GroupButton>
+      </DemoSection>
+
+      <DemoSection title="With select">
+        <GroupButton>
+          <Button colorMode={colorOptions.primary} fill={fillOptions.tonal}>
+            Filter
+          </Button>
+          <Select
+            options={statusOptions}
+            defaultValue="all"
+            colorMode={colorOptions.primary}
+            fill={fillOptions.tonal}
+            aria-label="Filter status"
+          />
+          <IconButton
+            Icon={CaretDownIcon}
+            colorMode={colorOptions.primary}
+            fill={fillOptions.tonal}
+            size={sizeOptions.medium}
+            aria-label="More filters"
           />
         </GroupButton>
       </DemoSection>

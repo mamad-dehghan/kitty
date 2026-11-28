@@ -92,8 +92,13 @@
         .icon-button:focus {
             --inside-radius: 12px;
         } */
+    .select-field {
+        height: inherit;
+    }
+
     .button,
-    .icon-button {
+    .icon-button,
+    .select {
         height: inherit;
         &:hover,
         &:focus {
@@ -110,8 +115,9 @@
         border-bottom-left-radius: var(--inside-radius);
         transition: border-radius 200ms;
     }
-    .button:first-child,
-    .icon-button:first-child {
+    > .button:first-child,
+    > .icon-button:first-child,
+    > .select-field:first-child > .select {
         border-top-left-radius: var(--outside-radius);
         border-bottom-left-radius: var(--outside-radius);
         /* &:hover, */
@@ -122,8 +128,9 @@
         /* border-top-right-radius: var(--inside-radius);
         border-bottom-right-radius: var(--inside-radius); */
     }
-    .button:last-child,
-    .icon-button:last-child {
+    > .button:last-child,
+    > .icon-button:last-child,
+    > .select-field:last-child > .select {
         border-top-right-radius: var(--outside-radius);
         border-bottom-right-radius: var(--outside-radius);
         /* &:hover,
