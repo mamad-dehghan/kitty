@@ -81,6 +81,12 @@ export const SelectDemo = () => {
             fill={fillOptions.outline}
           />
           <Select
+            label="No caret"
+            options={frameworks}
+            defaultValue="vue"
+            hideCaret
+          />
+          <Select
             label="Disabled"
             options={frameworks}
             defaultValue="solid"

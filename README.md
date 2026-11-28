@@ -390,7 +390,7 @@ small hook.
 | `Checkbox`       | —                     | `colorMode` defaults to `primary`; native checkbox plus decorative icons; supports `indeterminate`. |
 | `RadioButton`    | —                     | `colorMode` defaults to `primary`; native radio input with decorative icons.                   |
 | `Switch`         | —                     | Controlled via the hidden input's `checked`/`onChange`; `checkedColorMode`, `uncheckedColorMode`, icon flags. |
-| `Select`         | `options`             | Combobox + listbox. `value`/`defaultValue`, `onChange(value)`, `label`, `placeholder`, `colorMode`, `fill`, `fullWidth`, `name`, `disabled`, `required`. |
+| `Select`         | `options`             | Combobox + listbox. `value`/`defaultValue`, `onChange(value)`, `label`, `placeholder`, `colorMode`, `fill`, `fullWidth`, `hideCaret`, `name`, `disabled`, `required`. |
 
 All input controls use the same `colorMode` / `fill` props:
 
@@ -413,6 +413,7 @@ when they receive `checked` without an `onChange`.
 `aria-activedescendant`; the popup is a portalled `role="listbox"` of
 `role="option"` rows. Arrow keys, Home/End, Enter/Space, Escape, Tab and
 type-ahead are supported. Always give it a visible `label` or an `aria-label`.
+Pass `hideCaret` when another control already conveys the dropdown affordance.
 
 ```tsx
 <Select

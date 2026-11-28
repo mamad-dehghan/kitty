@@ -50,6 +50,8 @@ export interface ISelectProps<T extends string | number = string>
   fullWidth?: boolean;
   position?: positionType;
   margins?: marginsT;
+  /** Hides the trailing caret icon. */
+  hideCaret?: boolean;
   /** Renders a hidden input so the value is submitted with a form. */
   name?: string;
   required?: boolean;
@@ -82,6 +84,7 @@ export const Select = <T extends string | number = string>({
   fullWidth,
   position = DEFAULT_POSITION,
   margins = DEFAULT_MARGINS,
+  hideCaret,
   name,
   required,
   disabled,
@@ -374,7 +377,11 @@ export const Select = <T extends string | number = string>({
         fill={fill}
         fullWidth={fullWidth}
         className={classNames("select", className)}
-        icon={<CaretDownIcon className="select--caret" aria-hidden="true" />}
+        icon={
+          hideCaret ? undefined : (
+            <CaretDownIcon className="select--caret" aria-hidden="true" />
+          )
+        }
         iconSide="end"
         onClick={handleClick}
         onKeyDown={handleKeyDown}
