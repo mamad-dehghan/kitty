@@ -29,15 +29,11 @@ export const MenuItem = ({
         <span className="leading-icon">
           <LeadingIcon weight="regular" />
         </span>
-      ) : (
-        <span className="leading-icon" />
-      )}
+      ) : undefined}
       <span className="content">{title}</span>
       {TrailingIcon ? (
         <span className="trailing-icon">{TrailingIcon}</span>
-      ) : (
-        <span className="trailing-icon" />
-      )}
+      ) : undefined}
     </button>
   );
 };

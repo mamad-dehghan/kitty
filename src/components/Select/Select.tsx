@@ -472,13 +472,13 @@ export const Select = <T extends string | number = string>({
                             <span className="leading-icon">
                               <OptionIcon weight="regular" />
                             </span>
-                          ) : (
-                            <span className="leading-icon" />
-                          )}
+                          ) : undefined}
                           <span className="content">{option.label}</span>
-                          <span className="trailing-icon" aria-hidden="true">
-                            {isSelected ? <CheckIcon weight="bold" /> : undefined}
-                          </span>
+                          {isSelected ? (
+                            <span className="trailing-icon" aria-hidden="true">
+                              <CheckIcon weight="bold" />
+                            </span>
+                          ) : undefined}
                         </div>
                       );
                     })
