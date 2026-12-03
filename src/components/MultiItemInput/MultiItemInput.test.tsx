@@ -43,6 +43,21 @@ test("empty value renders no chips and a resting label", () => {
   expect(markup).not.toContain("filter-chip");
 });
 
+test("caps the scrolling chip area, not the label zone", () => {
+  const markup = renderToStaticMarkup(
+    <MultiItemInput
+      id="tags"
+      value="react"
+      onChange={() => {}}
+      maxHeight="8rem"
+    />,
+  );
+
+  expect(markup).toContain(
+    'class="tags-input--scroll" style="max-height:8rem"',
+  );
+});
+
 test("submits committed tags through a hidden input", () => {
   const markup = renderToStaticMarkup(
     <MultiItemInput

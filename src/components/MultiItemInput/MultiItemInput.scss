@@ -12,32 +12,42 @@
     height: auto;
     min-height: 48px;
 
+    // The padding reserves the label zone outside the scrollport, so
+    // scrolled chips can never paint over the label.
     .tags-input--field {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.25rem;
       grid-column: 2 / 3;
       grid-row: 1 / 2;
-      padding: 16px 8px 4px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
+      padding: 12px 8px 4px;
+      transition: padding 200ms;
 
-      .chip {
-        flex: 0 0 auto;
-        max-width: 100%;
-        height: 2rem;
-        padding-inline: 0.5rem;
-        overflow: hidden;
-        @include typography.labelMedium();
-      }
+      .tags-input--scroll {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
 
-      .input {
-        flex: 1 1 8ch;
-        min-width: 8ch;
-        width: auto;
-        padding: 0;
+        .chip {
+          flex: 0 0 auto;
+          max-width: 100%;
+          height: 2rem;
+          padding-inline: 0.5rem;
+          overflow: hidden;
+          @include typography.labelMedium();
+        }
+
+        .input {
+          flex: 1 1 8ch;
+          min-width: 8ch;
+          width: auto;
+          padding: 0;
+        }
       }
+    }
+
+    &:is(:focus-within, [data-filled="true"]) .tags-input--field {
+      padding-top: 16px;
     }
 
     // The input is nested in the field, so Input's placeholder-shown

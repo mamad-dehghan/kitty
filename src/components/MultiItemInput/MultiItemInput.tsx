@@ -130,33 +130,35 @@ export const MultiItemInput = forwardRef<
           {iconStart ? (
             <span className="input-icon start-icon">{iconStart}</span>
           ) : undefined}
-          <div className="tags-input--field" style={{ maxHeight }}>
-            {tags.map((tag, index) => (
-              <FilterChip
-                key={`${tag}-${index}`}
-                type="button"
-                Icon={X}
-                enable
-                fill={fillOptions.outline}
+          <div className="tags-input--field">
+            <div className="tags-input--scroll" style={{ maxHeight }}>
+              {tags.map((tag, index) => (
+                <FilterChip
+                  key={`${tag}-${index}`}
+                  type="button"
+                  Icon={X}
+                  enable
+                  fill={fillOptions.outline}
+                  disabled={disabled}
+                  aria-label={`Remove ${tag}`}
+                  onClick={() => removeTag(index)}
+                >
+                  {tag}
+                </FilterChip>
+              ))}
+              <input
+                {...others}
+                ref={ref}
+                id={id}
+                className={classNames("input", fillClass(fill))}
+                value={draft}
+                placeholder={placeholder}
                 disabled={disabled}
-                aria-label={`Remove ${tag}`}
-                onClick={() => removeTag(index)}
-              >
-                {tag}
-              </FilterChip>
-            ))}
-            <input
-              {...others}
-              ref={ref}
-              id={id}
-              className={classNames("input", fillClass(fill))}
-              value={draft}
-              placeholder={placeholder}
-              disabled={disabled}
-              onChange={handleChange}
-              onKeyDown={handleKeyDown}
-              onBlur={handleBlur}
-            />
+                onChange={handleChange}
+                onKeyDown={handleKeyDown}
+                onBlur={handleBlur}
+              />
+            </div>
           </div>
           {iconEnd ? (
             <span className="input-icon end-icon">{iconEnd}</span>
