@@ -4,6 +4,9 @@ All notable changes to Kitty are documented here.
 
 ## [Unreleased]
 
+### Fixed
+- Drawer slides in when first mounted open.
+
 ## [0.2.0] - 2026-11-26
 
 ### Added

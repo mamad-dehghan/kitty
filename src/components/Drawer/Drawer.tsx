@@ -27,7 +27,8 @@ export const Drawer = ({
   mountElement,
   ...others
 }: props) => {
-  const aa = useDeferredState(isOpen, isOpen ? 0 : 200);
+  // Start closed so a drawer mounted open still plays its enter transition.
+  const aa = useDeferredState(isOpen, isOpen ? 0 : 200, false);
   // console.log(isOpen, aa, Date.now());
   if (!isOpen && !aa) return null;
 
