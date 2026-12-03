@@ -213,8 +213,8 @@ Other API quirks:
   child for `Fragment`.
 - `Switch` renders a `<button>` wrapper with a hidden checkbox; pass
   `checked` and `onChange` to the underlying input.
-- `MultiItemInput` calls `onChange(value)` in an effect and expects the full
-  comma/space-separated string.
+- `MultiItemInput` keeps committed tags in `value`; typed text commits on
+  space/comma/Enter/blur. `maxHeight` caps the field (default `10rem`).
 - `MultiContent` requires explicit `width`/`height` and a single child.
 - `Splitter` supports exactly two panels; `minSize` is a `` `${number}px` ``
   string.

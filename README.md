@@ -386,7 +386,7 @@ small hook.
 | ---------------- | --------------------- | --------------------------------------------------------------------------------------- |
 | `Input`          | `id`                  | `colorMode`, `fill`, `label`, `supportText`, `hasError`, `iconStart`, `iconEnd`, `fullWidth`. |
 | `SearchInput`    | —                     | `colorMode` and `fill` default to `primary`/`outline`; supports start/end icons.               |
-| `MultiItemInput` | `value`, `onChange`   | Tag input. Separates tags with spaces or commas; `onChange` receives the full string.     |
+| `MultiItemInput` | `value`, `onChange`   | Tag input. `value` holds committed tags; `maxHeight` caps the field (default `10rem`).    |
 | `Checkbox`       | —                     | `colorMode` defaults to `primary`; native checkbox plus decorative icons; supports `indeterminate`. |
 | `RadioButton`    | —                     | `colorMode` defaults to `primary`; native radio input with decorative icons.                   |
 | `Switch`         | —                     | Controlled via the hidden input's `checked`/`onChange`; `checkedColorMode`, `uncheckedColorMode`, icon flags. |
@@ -407,6 +407,13 @@ All input controls use the same `colorMode` / `fill` props:
 
 Controlled `Checkbox`/`RadioButton` inputs are set to `readOnly` automatically
 when they receive `checked` without an `onChange`.
+
+`MultiItemInput` keeps committed tags in `value` as a comma separated string;
+typed text stays internal until space, comma, Enter or blur commits it.
+Clicking a chip removes that tag, Backspace on an empty input removes the last
+one, and `maxHeight` (default `10rem`) caps the field, which scrolls past it.
+Passing `name` renders a hidden input carrying the committed tags for native
+form submission.
 
 `Select` implements the ARIA select-only combobox pattern: the trigger is a
 `role="combobox"` button with `aria-expanded`, `aria-controls` and
