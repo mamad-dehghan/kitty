@@ -1,108 +1,181 @@
 import { X } from "@phosphor-icons/react";
+import classNames from "classnames";
 import {
   type ChangeEvent,
-  useCallback,
-  useEffect,
-  useMemo,
+  type FocusEvent,
+  forwardRef,
   type KeyboardEvent,
+  useCallback,
+  useMemo,
+  useState,
 } from "react";
-import { fillOptions } from "../../providers/Theme/types";
+import { colorOptions, fillOptions } from "../../providers/Theme/types";
+import { fillClass, variantClasses } from "../../providers/Theme/variants";
 import { FilterChip } from "../Chip";
-import { type IInputProps, Input } from "../Input/Input";
+import { type IInputProps } from "../Input/Input";
 import "./MultiItemInput.scss";
+import { commitDraft, parseTags, serializeTags } from "./tags";
 
-type multiItemInputProps = Omit<
-  IInputProps,
-  "onKeyDown" | "onChange" | "value"
-> & {
+export interface IMultiItemInputProps
+  extends Omit<
+    IInputProps,
+    "onKeyDown" | "onChange" | "value" | "defaultValue"
+  > {
   onChange: (value: string) => void;
+  /** Comma/space separated committed tags. */
   value: string;
-};
+  /** Max height of the tag field; it scrolls past this. @default "10rem" */
+  maxHeight?: number | string;
+}
 
-export const MultiItemInput = ({
-  onChange,
-  value,
-  ...others
-}: multiItemInputProps) => {
-  // const [inputValue, setInputValue] = useState<string>(value)
-
-  useEffect(() => {
-    onChange(value);
-  }, [value]);
-
-  const tags = useMemo<string[]>(
-    () =>
-      value
-        .split(/(,|\s)/)
-        .slice(0, -1)
-        .filter((str) => Boolean(str) && str !== "," && str !== " "),
-    [value],
-  );
-
-  const handleChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => {
-      const i: string = [...tags, e.target.value].join(",").replace(" ", ",");
-      onChange(i);
+export const MultiItemInput = forwardRef<
+  HTMLInputElement,
+  IMultiItemInputProps
+>(
+  (
+    {
+      onChange,
+      value,
+      maxHeight = "10rem",
+      id,
+      label,
+      supportText = "Use 'Space' or ',' for separating tags",
+      hasError = false,
+      colorMode = colorOptions.primary,
+      fill = fillOptions.fill,
+      fullWidth,
+      disabled,
+      iconStart,
+      iconEnd,
+      className,
+      name,
+      onBlur,
+      placeholder = "",
+      ...others
     },
-    [tags],
-  );
+    ref,
+  ) => {
+    const tags = useMemo(() => parseTags(value), [value]);
+    const [draft, setDraft] = useState("");
 
-  // useEffect(() => {
-  //     onChange(inputValue)
-  // }, [onChange, inputValue]);
+    const handleChange = useCallback(
+      (event: ChangeEvent<HTMLInputElement>) => {
+        const next = commitDraft(tags, event.target.value);
+        setDraft(next.draft);
+        if (next.tags.length !== tags.length) {
+          onChange(serializeTags(next.tags));
+        }
+      },
+      [tags, onChange],
+    );
 
-  const onKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLInputElement>) => {
-      // @ts-ignore
-      if (e.target.value === "" && e.code === "Backspace") {
-        e.preventDefault();
-        e.stopPropagation();
-        const i: string = tags.join(",");
-        onChange(i);
-      }
-    },
-    [tags],
-  );
+    const finalizeDraft = useCallback(() => {
+      const added = parseTags(draft);
+      if (added.length) onChange(serializeTags([...tags, ...added]));
+      setDraft("");
+    }, [draft, tags, onChange]);
 
-  const inputVal = useMemo<string>(
-    () => value.split(/(,|\s)/).slice(-1)[0] ?? "",
-    [value],
-  );
+    const handleKeyDown = useCallback(
+      (event: KeyboardEvent<HTMLInputElement>) => {
+        // Enter during IME composition confirms a candidate, not a tag.
+        if (event.nativeEvent.isComposing) return;
+        if (event.key === "Enter") {
+          event.preventDefault();
+          finalizeDraft();
+        } else if (event.key === "Backspace" && draft === "" && tags.length) {
+          event.preventDefault();
+          onChange(serializeTags(tags.slice(0, -1)));
+        }
+      },
+      [draft, tags, onChange, finalizeDraft],
+    );
 
-  const onTagClick = useCallback(
-    (tagContent: string) => {
-      onChange(`,${value},`.replace(`,${tagContent},`, ",").slice(1, -1));
-    },
-    [value],
-  );
+    const handleBlur = useCallback(
+      (event: FocusEvent<HTMLInputElement>) => {
+        finalizeDraft();
+        onBlur?.(event);
+      },
+      [finalizeDraft, onBlur],
+    );
 
-  return (
-    <div className="tags-input">
-      <Input
-        style={{
-          paddingInlineStart: `calc(calc(20px + ${tags.join("").length}ch) + ${
-            3.375 * tags.length - (tags.length ? 1 : 0)
-          }rem)`,
-        }}
-        value={inputVal}
-        onChange={handleChange}
-        onKeyDown={onKeyDown}
-        supportText="Use 'Space' or ',' for separating tags"
-        {...others}
-      />
-      <div className="tags-wrapper">
-        {tags.map((tag, index) => (
-          <FilterChip
-            key={tag + index}
-            Icon={X}
-            enable={true}
-            onClick={() => onTagClick(tag)}
-            fill={fillOptions.outline}
-          >
-            {tag}
-          </FilterChip>
-        ))}
+    const removeTag = useCallback(
+      (index: number) => {
+        onChange(serializeTags(tags.filter((_, i) => i !== index)));
+      },
+      [tags, onChange],
+    );
+
+    return (
+      <div
+        className={classNames(
+          "input--outer-wrapper",
+          "tags-input",
+          variantClasses({ colorMode, fill }),
+          fullWidth && "full-width",
+          disabled && "disabled",
+          className,
+        )}
+        data-has-error={hasError ? "true" : "false"}
+      >
+        <span className="helper-text">{supportText}</span>
+        <div
+          className={classNames(
+            "input--inner-wrapper",
+            variantClasses({ colorMode, fill }),
+            fullWidth && "full-width",
+            disabled && "disabled",
+          )}
+          data-filled={tags.length > 0 || draft !== "" ? "true" : "false"}
+        >
+          {iconStart ? (
+            <span className="input-icon start-icon">{iconStart}</span>
+          ) : undefined}
+          <div className="tags-input--field" style={{ maxHeight }}>
+            {tags.map((tag, index) => (
+              <FilterChip
+                key={`${tag}-${index}`}
+                type="button"
+                Icon={X}
+                enable
+                fill={fillOptions.outline}
+                disabled={disabled}
+                aria-label={`Remove ${tag}`}
+                onClick={() => removeTag(index)}
+              >
+                {tag}
+              </FilterChip>
+            ))}
+            <input
+              {...others}
+              ref={ref}
+              id={id}
+              className={classNames("input", fillClass(fill))}
+              value={draft}
+              placeholder={placeholder}
+              disabled={disabled}
+              onChange={handleChange}
+              onKeyDown={handleKeyDown}
+              onBlur={handleBlur}
+            />
+          </div>
+          {iconEnd ? (
+            <span className="input-icon end-icon">{iconEnd}</span>
+          ) : undefined}
+          {label ? (
+            <label htmlFor={id} className="input--label">
+              {label}
+            </label>
+          ) : undefined}
+        </div>
+        {name ? (
+          <input
+            type="hidden"
+            name={name}
+            value={serializeTags(tags)}
+            disabled={disabled}
+          />
+        ) : undefined}
       </div>
-    </div>
-  );
-};
+    );
+  },
+);

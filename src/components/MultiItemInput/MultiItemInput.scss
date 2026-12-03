@@ -1,32 +1,54 @@
 @use "../../providers/Theme/typography" as typography;
 
-.tags-input {
-  position: relative;
-  display: inline-flex;
+.tags-input.input--outer-wrapper {
   width: 100%;
   max-width: 30rem;
 
-  .input--outer-wrapper {
-    width: 100%;
+  &.full-width {
+    max-width: none;
   }
 
-  .tags-wrapper {
-    position: absolute;
-    inset-block-start: 0.5rem;
-    inset-inline-start: 0.75rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    pointer-events: none;
+  .input--inner-wrapper {
+    height: auto;
+    min-height: 48px;
 
-    & > * {
-      pointer-events: auto;
+    .tags-input--field {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+      grid-column: 2 / 3;
+      grid-row: 1 / 2;
+      padding: 16px 8px 4px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+
+      .chip {
+        flex: 0 0 auto;
+        max-width: 100%;
+        height: 2rem;
+        padding-inline: 0.5rem;
+        overflow: hidden;
+        @include typography.labelMedium();
+      }
+
+      .input {
+        flex: 1 1 8ch;
+        min-width: 8ch;
+        width: auto;
+        padding: 0;
+      }
     }
 
-    .chip {
-      height: 2rem;
-      padding-inline: 0.5rem;
-      @include typography.labelMedium();
+    // The input is nested in the field, so Input's placeholder-shown
+    // sibling selector can't drive the label; data-filled does.
+    &:not(:focus-within)[data-filled="false"] .input--label {
+      @include typography.labelLarge();
+      padding: 12px;
+    }
+
+    &:focus-within .input--label {
+      color: hsl(var(--color));
     }
   }
 }
