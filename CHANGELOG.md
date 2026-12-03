@@ -4,6 +4,9 @@ All notable changes to Kitty are documented here.
 
 ## [Unreleased]
 
+### Added
+- Drawer `variant="sheet"` surface for all four edges.
+
 ### Fixed
 - Drawer slides in when first mounted open.
 

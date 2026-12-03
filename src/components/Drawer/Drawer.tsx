@@ -17,6 +17,8 @@ type props = {
   direction: directions;
   mountElement?: HTMLElement;
   onClose: () => void;
+  /** Surface styling for any edge. @default "default" */
+  variant?: "default" | "sheet";
 } & Omit<HTMLAttributes<HTMLDivElement>, "onClick">;
 
 export const Drawer = ({
@@ -25,12 +27,14 @@ export const Drawer = ({
   className,
   children,
   mountElement,
+  variant = "default",
   ...others
 }: props) => {
   // Start closed so a drawer mounted open still plays its enter transition.
   const aa = useDeferredState(isOpen, isOpen ? 0 : 200, false);
-  // console.log(isOpen, aa, Date.now());
   if (!isOpen && !aa) return null;
+
+  const sheet = variant === "sheet";
 
   return createPortal(
     <AppLayer
@@ -40,12 +44,17 @@ export const Drawer = ({
         "drawer-layer",
         `direction-${direction}`,
         className,
+        sheet && "drawer-layer--sheet",
       )}
       onClick={others.onClose}
       {...others}
     >
       <div
-        className={classNames("drawer-content", isOpen && aa && "open")}
+        className={classNames(
+          "drawer-content",
+          sheet && "drawer-content--sheet",
+          isOpen && aa && "open",
+        )}
         onClick={(event) => {
           event.stopPropagation();
         }}

@@ -184,7 +184,9 @@ literal HSL triplets.
 - Use `AppLayer`, not a raw fixed div, so Escape, Back, and lower-layer
   blocking stay consistent.
 - `Drawer`: `direction` is required, `isOpen` defaults to `true`;
-  `mountElement` can override the portal target.
+  `mountElement` can override the portal target. `variant="sheet"` adds a
+  scrolling surface with a rounded free edge and safe-area padding on any
+  edge and drops the backdrop blur.
 - `Modal`: compose with `Modal.Title`, `Modal.HelpText`, `Modal.Body`,
   `Modal.Actions`. It calls `document.startViewTransition`; keep that in mind
   for unsupported browsers/tests.

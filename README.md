@@ -568,7 +568,7 @@ below them or override the variables to shift the whole scale.
 
 | Component     | Required props        | Notes                                                                                       |
 | ------------- | --------------------- | ------------------------------------------------------------------------------------------- |
-| `Drawer`      | `direction`, `onClose`| `direction` is `left \| right \| top \| bottom`; `isOpen` defaults to `true`.                |
+| `Drawer`      | `direction`, `onClose`| `direction` is `left \| right \| top \| bottom`; `isOpen` defaults to `true`. `variant="sheet"` adds a scrolling surface with a rounded free edge and safe-area padding on any edge, and drops the backdrop blur. |
 | `Modal`       | `isOpen`, `onClose`, `children` | Optional `transitionSourceRef` morphs the dialog from/to the element that opened it. Uses `document.startViewTransition`; compose with `Modal.Title`, `Modal.HelpText`, `Modal.Body`, `Modal.Actions`. |
 | `Menu`        | `isOpen`, `onClose`, `items` | Needs `targetEl` (a `DOMRect`) or it renders nothing. Items are action items, nested items, or `"separator"`. |
 | `BottomSheet` | `open`, `onClose`, `children` | Pull-down sheet; closes when the wrapper is scrolled back to the top. |

@@ -1,6 +1,14 @@
 @use "../../providers/Theme/animation" as animation;
 @use "../../providers/Theme/elevation" as elevation;
 
+@mixin drawer-sheet-surface() {
+    @include elevation.elevation-1();
+    @include elevation.elevation-shadow-1();
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
 .drawer-layer {
     backdrop-filter: blur(1px);
     .drawer-content {
@@ -8,6 +16,10 @@
         height: fit-content;
         position: fixed;
         transition: transform 200ms;
+    }
+
+    &.drawer-layer--sheet {
+        backdrop-filter: none;
     }
 
     &.direction-right {
@@ -64,6 +76,44 @@
             /* } */
         }
     }
+}
+
+.drawer-layer.direction-left .drawer-content--sheet {
+    @include drawer-sheet-surface();
+    width: min(420px, 85vw);
+    height: 100dvh;
+    border-radius: 0 var(--radius-extra-large) var(--radius-extra-large) 0;
+    padding-inline-start: max(0px, env(safe-area-inset-left, 0px));
+}
+
+.drawer-layer.direction-right .drawer-content--sheet {
+    @include drawer-sheet-surface();
+    width: min(420px, 85vw);
+    height: 100dvh;
+    border-radius: var(--radius-extra-large) 0 0 var(--radius-extra-large);
+    padding-inline-end: max(0px, env(safe-area-inset-right, 0px));
+}
+
+.drawer-layer.direction-top .drawer-content--sheet {
+    @include drawer-sheet-surface();
+    inset-inline: 0;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 640px;
+    max-height: 90dvh;
+    border-radius: 0 0 var(--radius-extra-large) var(--radius-extra-large);
+    padding-block-start: max(0px, env(safe-area-inset-top, 0px));
+}
+
+.drawer-layer.direction-bottom .drawer-content--sheet {
+    @include drawer-sheet-surface();
+    inset-inline: 0;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 640px;
+    max-height: 90dvh;
+    border-radius: var(--radius-extra-large) var(--radius-extra-large) 0 0;
+    padding-block-end: max(0px, env(safe-area-inset-bottom, 0px));
 }
 
 // temproary
