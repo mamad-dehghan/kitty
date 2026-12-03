@@ -64,6 +64,12 @@ export const InputDemo = () => {
             fill={fillOptions.elevated}
             defaultValue="Elevated"
           />
+          <Input
+            id="demo-tonal"
+            label="Tonal"
+            fill={fillOptions.tonal}
+            defaultValue="Tonal"
+          />
         </DemoRow>
       </DemoSection>
 

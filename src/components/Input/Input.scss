@@ -57,6 +57,15 @@
       }
     }
 
+    &.element--tonal {
+      outline: 1px solid transparent;
+      background-color: hsl(var(--container));
+
+      &:focus-within {
+        outline: 2px solid hsl(var(--color));
+      }
+    }
+
     .input {
       @include typography.bodyLarge();
       grid-column: 2 / 3;
@@ -78,6 +87,10 @@
 
       &.element--elevated {
         color: hsl(var(--on-surface));
+      }
+
+      &.element--tonal {
+        color: hsl(var(--on-container));
       }
 
       &::placeholder {
@@ -165,6 +178,10 @@
     }
 
     .input--inner-wrapper.element--outline {
+      outline-color: hsl(var(--color));
+    }
+
+    .input--inner-wrapper.element--tonal {
       outline-color: hsl(var(--color));
     }
 

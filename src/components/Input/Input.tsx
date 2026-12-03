@@ -14,11 +14,14 @@ export interface IInputProps extends InputHTMLAttributes<HTMLInputElement> {
   colorMode?: colorOptions;
   fullWidth?: boolean;
   disabled?: boolean;
-  fill?: fillOptions.fill | fillOptions.outline | fillOptions.elevated;
+  fill?:
+    | fillOptions.fill
+    | fillOptions.outline
+    | fillOptions.elevated
+    | fillOptions.tonal;
   label?: string;
 }
 
-//TODO: add elevated
 export const Input = forwardRef<HTMLInputElement, IInputProps>(
   (
     {
