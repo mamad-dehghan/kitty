@@ -5,8 +5,10 @@ import {
   type FocusEvent,
   forwardRef,
   type KeyboardEvent,
+  type MouseEvent,
   useCallback,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { colorOptions, fillOptions } from "../../providers/Theme/types";
@@ -57,6 +59,22 @@ export const MultiItemInput = forwardRef<
   ) => {
     const tags = useMemo(() => parseTags(value), [value]);
     const [draft, setDraft] = useState("");
+    const inputRef = useRef<HTMLInputElement | null>(null);
+
+    const setInputRef = useCallback(
+      (node: HTMLInputElement | null) => {
+        inputRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref],
+    );
+
+    // Clicks anywhere in the field focus the input, except on chips.
+    const handleFieldClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
+      if ((event.target as HTMLElement).closest("button")) return;
+      inputRef.current?.focus();
+    }, []);
 
     const handleChange = useCallback(
       (event: ChangeEvent<HTMLInputElement>) => {
@@ -130,7 +148,7 @@ export const MultiItemInput = forwardRef<
           {iconStart ? (
             <span className="input-icon start-icon">{iconStart}</span>
           ) : undefined}
-          <div className="tags-input--field">
+          <div className="tags-input--field" onClick={handleFieldClick}>
             <div className="tags-input--scroll" style={{ maxHeight }}>
               {tags.map((tag, index) => (
                 <FilterChip
@@ -148,7 +166,7 @@ export const MultiItemInput = forwardRef<
               ))}
               <input
                 {...others}
-                ref={ref}
+                ref={setInputRef}
                 id={id}
                 className={classNames("input", fillClass(fill))}
                 value={draft}

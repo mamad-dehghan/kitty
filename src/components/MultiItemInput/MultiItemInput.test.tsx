@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MultiItemInput } from "./MultiItemInput";
 import { commitDraft, parseTags, serializeTags } from "./tags";
@@ -56,6 +58,15 @@ test("caps the scrolling chip area, not the label zone", () => {
   expect(markup).toContain(
     'class="tags-input--scroll" style="max-height:8rem"',
   );
+});
+
+test("the whole field reads as editable", () => {
+  const scss = readFileSync(
+    join(import.meta.dir, "MultiItemInput.scss"),
+    "utf8",
+  );
+
+  expect(scss).toContain("cursor: text");
 });
 
 test("submits committed tags through a hidden input", () => {
