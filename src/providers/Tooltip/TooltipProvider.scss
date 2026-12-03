@@ -1,7 +1,7 @@
 @use "../Theme/typography";
-//TODO: fix z-index
+
 .tooltip-layer {
-    z-index: 200;
+    --app-layer-z-index: var(--z-index-tooltip);
     /* order: 20; */
     pointer-events: none;
 

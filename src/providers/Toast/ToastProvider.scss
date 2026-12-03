@@ -1,4 +1,6 @@
 .toasts-layer {
+  --app-layer-z-index: var(--z-index-toast);
+
   top: auto;
   height: auto;
   width: 100%;
@@ -9,6 +11,5 @@
   gap: 0.5rem;
   padding: 0 1rem 1rem;
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  z-index: 100;
   pointer-events: none;
 }

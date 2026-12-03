@@ -554,7 +554,10 @@ the rendered values, so unrelated parent re-renders do not animate.
 ### Overlays
 
 All overlays portal into `#theme-provider`, block lower layers with
-`AppLayer`, and integrate with browser history.
+`AppLayer`, and integrate with browser history. `AppLayer` stacks at
+`--z-index-layer` (1000); toasts use `--z-index-toast` (1100) and tooltips
+`--z-index-tooltip` (1200). These are defined on `:root`; keep app chrome
+below them or override the variables to shift the whole scale.
 
 | Component     | Required props        | Notes                                                                                       |
 | ------------- | --------------------- | ------------------------------------------------------------------------------------------- |

@@ -1,6 +1,7 @@
-.app-extra-layer{
+.app-extra-layer {
   position: fixed;
   inset: 0;
   height: 100vh;
   width: 100vw;
+  z-index: var(--app-layer-z-index, var(--z-index-layer));
 }

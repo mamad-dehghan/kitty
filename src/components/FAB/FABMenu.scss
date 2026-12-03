@@ -15,7 +15,6 @@
 }
 
 .fab-menu-layer {
-  z-index: 50;
   background-color: hsla(var(--natural-0), 0.32);
   backdrop-filter: blur(2px);
   animation: fab-menu-scrim-in 160ms ease-out both;

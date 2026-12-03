@@ -10,6 +10,10 @@
     --radius-large: 1rem;
     --radius-extra-large: 28px;
     --radius-full: 999rem;
+
+    --z-index-layer: 1000;
+    --z-index-toast: 1100;
+    --z-index-tooltip: 1200;
 }
 
 html,
