@@ -11,6 +11,8 @@ All notable changes to Kitty are documented here.
 
 ### Changed
 - Menu no longer uses the fixed `<=480px` panel; the Drawer sheet replaces it and `targetEl` is only needed in anchored mode.
+- Sheet menus drill down into nested lists with `MultiContent` and a Back row; desktop menus keep anchored nested popovers.
+- Sheet menu rows use 56px touch heights (48px compact); the Back row uses the mirrored nested caret icon.
 
 ### Fixed
 - Drawer slides in when first mounted open.

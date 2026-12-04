@@ -1,9 +1,16 @@
-import { CaretRightIcon, type Icon } from "@phosphor-icons/react";
+import {
+  CaretLeftIcon,
+  CaretRightIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import classNames from "classnames";
 import React, {
+  type KeyboardEvent,
   type MouseEventHandler,
   type ReactNode,
+  useEffect,
   useId,
+  useRef,
   useState,
 } from "react";
 import { createPortal } from "react-dom";
@@ -13,10 +20,12 @@ import { isSheetLayout } from "../../providers/Theme/media";
 import { type breakPointType } from "../../providers/Theme/types";
 import { Divider } from "../Divider/Divider";
 import { Drawer } from "../Drawer/Drawer";
+import { MultiContent } from "../MultiContent/MultiContent";
 import { type marginsT, type positionType } from "../PlaceFinder/finder";
 import { PlaceFinder } from "../PlaceFinder/PlaceFinder";
 import "./Menu.scss";
 import { MenuItem } from "./MenuItem";
+import { menuSheetHeight } from "./menuSheetHeight";
 
 type actionListItemType = {
   label: string;
@@ -95,7 +104,15 @@ export const Menu = React.memo(
           aria-modal="true"
           aria-label={ariaLabel ?? "Menu"}
         >
-          <MenuContent sheet onClose={onClose} layerID={id} {...props} />
+          <MenuSheet
+            items={props.items}
+            hideLeadingIcon={props.hideLeadingIcon}
+            className={props.className}
+            compact={props.compact}
+            fitContent={props.fitContent}
+            onClose={onClose}
+            layerID={id}
+          />
         </Drawer>
       );
     }
@@ -123,12 +140,9 @@ export const Menu = React.memo(
     a.ariaLabel === b.ariaLabel,
 );
 
-type menuContentProps = Omit<props, "isOpen" | "media" | "ariaLabel"> & {
-  sheet?: boolean;
-};
+type menuContentProps = Omit<props, "isOpen" | "media" | "ariaLabel">;
 
 const MenuContent = ({
-  sheet,
   fitContent,
   items,
   hideLeadingIcon,
@@ -140,34 +154,6 @@ const MenuContent = ({
   margins,
   layerID,
 }: menuContentProps) => {
-  const content = (
-    <MenuList
-      items={items}
-      hideLeadingIcon={hideLeadingIcon}
-      className={className}
-      compact={compact}
-      fitContent={fitContent}
-      onClose={onClose}
-      layerID={layerID}
-    />
-  );
-
-  if (sheet) {
-    return (
-      <div
-        className={classNames(
-          "menu menu--sheet",
-          fitContent && "fit-content",
-          compact && "compact",
-          hideLeadingIcon && "hide-leading-icons",
-          className,
-        )}
-      >
-        {content}
-      </div>
-    );
-  }
-
   return (
     <PlaceFinder
       targetEl={targetEl}
@@ -185,11 +171,158 @@ const MenuContent = ({
         if ((event.target as HTMLElement)?.classList.contains("menu")) {
           event.stopPropagation();
         }
-        // onClose();
       }}
     >
-      {content}
+      <MenuList
+        items={items}
+        hideLeadingIcon={hideLeadingIcon}
+        className={className}
+        compact={compact}
+        fitContent={fitContent}
+        onClose={onClose}
+        layerID={layerID}
+      />
     </PlaceFinder>
+  );
+};
+
+type menuSheetProps = Pick<
+  props,
+  | "items"
+  | "hideLeadingIcon"
+  | "className"
+  | "compact"
+  | "fitContent"
+  | "onClose"
+  | "layerID"
+>;
+
+const MenuSheet = ({
+  items,
+  hideLeadingIcon,
+  className,
+  compact,
+  fitContent,
+  onClose,
+  layerID,
+}: menuSheetProps) => {
+  const [path, setPath] = useState<nestedListItemType[]>([]);
+  const [direction, setDirection] = useState<"left" | "right">("left");
+  const currentItems = path.at(-1)?.items ?? items;
+
+  const openNested = (item: nestedListItemType) => {
+    setDirection("left");
+    setPath((current) => [...current, item]);
+  };
+
+  const back = () => {
+    setDirection("right");
+    setPath((current) => current.slice(0, -1));
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
+    if (event.key === "Escape" && path.length > 0) {
+      event.preventDefault();
+      event.stopPropagation();
+      back();
+    }
+  };
+
+  const height = menuSheetHeight(
+    currentItems,
+    Boolean(compact),
+    path.length > 0,
+  );
+  const levelKey = path.map((item) => item.label).join("\u0000") || "root";
+
+  return (
+    <MultiContent
+      width="100%"
+      height={`min(${height}px, calc(90dvh - 32px))`}
+      transitionTo={direction}
+      wrapperProps={{
+        className: "menu-sheet-levels",
+        onKeyDown: handleKeyDown,
+      }}
+    >
+      <MenuSheetLevel
+        key={levelKey}
+        items={currentItems}
+        hasBack={path.length > 0}
+        onBack={back}
+        onNestedOpen={openNested}
+        hideLeadingIcon={hideLeadingIcon}
+        className={className}
+        compact={compact}
+        fitContent={fitContent}
+        onClose={onClose}
+        layerID={layerID}
+      />
+    </MultiContent>
+  );
+};
+
+type menuSheetLevelProps = menuSheetProps & {
+  hasBack: boolean;
+  onBack: () => void;
+  onNestedOpen: (item: nestedListItemType) => void;
+};
+
+const MenuSheetLevel = ({
+  items,
+  hasBack,
+  onBack,
+  onNestedOpen,
+  hideLeadingIcon,
+  className,
+  compact,
+  fitContent,
+  onClose,
+  layerID,
+}: menuSheetLevelProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      ref.current?.querySelector("button")?.focus();
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={classNames(
+        "menu menu--sheet",
+        fitContent && "fit-content",
+        compact && "compact",
+        hideLeadingIcon && "hide-leading-icons",
+        className,
+      )}
+    >
+      {hasBack ? (
+        <>
+          <MenuItem
+            title="Back"
+            LeadingIcon={CaretLeftIcon}
+            leadingIconWeight="fill"
+            onClick={onBack}
+          />
+          <Divider type="fullWidth" />
+        </>
+      ) : undefined}
+      <MenuList
+        items={items}
+        hideLeadingIcon={hideLeadingIcon}
+        className={className}
+        compact={compact}
+        fitContent={fitContent}
+        onClose={onClose}
+        layerID={layerID}
+        onNestedOpen={onNestedOpen}
+      />
+    </div>
   );
 };
 
@@ -202,7 +335,9 @@ type menuListProps = Pick<
   | "fitContent"
   | "onClose"
   | "layerID"
->;
+> & {
+  onNestedOpen?: (item: nestedListItemType) => void;
+};
 
 const MenuList = ({
   items,
@@ -212,6 +347,7 @@ const MenuList = ({
   fitContent,
   onClose,
   layerID,
+  onNestedOpen,
 }: menuListProps) => {
   const [openSection, setOpenSection] = useState<string | undefined>(undefined);
 
@@ -228,6 +364,16 @@ const MenuList = ({
               onClick={item.onClick}
               TrailingIcon={item.trailingIcon}
               LeadingIcon={item.leadingIcon}
+            />
+          );
+        else if (onNestedOpen)
+          return (
+            <MenuItem
+              key={item.label}
+              title={item.label}
+              LeadingIcon={item.leadingIcon}
+              TrailingIcon={<CaretRightIcon weight={"fill"} />}
+              onClick={() => onNestedOpen(item)}
             />
           );
         else

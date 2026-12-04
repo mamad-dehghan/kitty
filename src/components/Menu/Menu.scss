@@ -132,10 +132,25 @@
 .menu.menu--sheet {
     position: static;
     width: 100%;
+    height: 100%;
     min-width: 0;
     max-width: none;
     padding-block: 16px 8px;
     border-radius: 0;
     background-color: transparent;
     box-shadow: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    .menu-item {
+        height: 56px;
+    }
+
+    &.compact .menu-item {
+        height: 48px;
+    }
+}
+
+.menu-sheet-levels {
+    transition: height 300ms;
 }

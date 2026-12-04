@@ -193,9 +193,9 @@ literal HSL triplets.
 - `Menu`: `targetEl` is a `DOMRect` in anchored mode; without it the menu
   returns `null` there. At `sm`/`md` it renders a Drawer bottom sheet and only
   needs `isOpen`/`onClose`/`items`; `media` maps the layout like `NavBar` and
-  `ariaLabel` names the sheet. Items are action items (`onClick`), nested items
-  (`items`), or `"separator"`. Nested menus stay anchored and portal into the
-  Drawer layer.
+  `ariaLabel` names the sheet. Nested items drill down inside the sheet with
+  `MultiContent` and a Back row; anchored menus keep their nested popovers.
+  Items are action items (`onClick`), nested items (`items`), or `"separator"`.
 - `BottomSheet`: `open` + `onClose`; it closes when its wrapper is scrolled
   back to the top.
 - `FABMenu`: fixed bottom-end and portalled through `AppLayer`; pass

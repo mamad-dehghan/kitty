@@ -1,10 +1,11 @@
 import { type MouseEventHandler, type ReactNode } from "react";
-import { type Icon } from "@phosphor-icons/react";
+import { type Icon, type IconWeight } from "@phosphor-icons/react";
 import classNames from "classnames";
 
 type props = {
   title: string;
   LeadingIcon?: Icon;
+  leadingIconWeight?: IconWeight;
   TrailingIcon?: ReactNode;
   onClick?: MouseEventHandler<HTMLButtonElement>;
   disable?: boolean;
@@ -14,6 +15,7 @@ type props = {
 export const MenuItem = ({
   title,
   LeadingIcon,
+  leadingIconWeight,
   TrailingIcon,
   onClick,
   className,
@@ -27,7 +29,7 @@ export const MenuItem = ({
     >
       {LeadingIcon ? (
         <span className="leading-icon">
-          <LeadingIcon weight="regular" />
+          <LeadingIcon weight={leadingIconWeight ?? "regular"} />
         </span>
       ) : undefined}
       <span className="content">{title}</span>

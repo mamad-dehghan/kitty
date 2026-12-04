@@ -78,9 +78,8 @@ export const MenuDemo = () => {
         />
 
         <DemoNote>
-          Nested items open a second menu; selecting an action closes the root
-          menu. On small screens the root menu becomes a sheet and nested items
-          stay anchored.
+          Nested items open a second menu on desktop; in the sheet they
+          drill down to a new list with a Back row.
         </DemoNote>
       </DemoSection>
 
@@ -139,6 +138,15 @@ export const MenuDemo = () => {
               label: "Delete",
               leadingIcon: TrashIcon,
               onClick: closeSheet,
+            },
+            {
+              label: "Share",
+              leadingIcon: ShareNetworkIcon,
+              items: [
+                { label: "Copy link", onClick: closeSheet },
+                { label: "Email", onClick: closeSheet },
+                { label: "Message", onClick: closeSheet },
+              ],
             },
           ]}
           ariaLabel="Actions"
