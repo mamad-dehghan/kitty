@@ -6,6 +6,11 @@ All notable changes to Kitty are documented here.
 
 ### Added
 - Drawer `variant="sheet"` surface for all four edges.
+- Menu `media` and `ariaLabel` props; at `sm`/`md` the menu renders as a Drawer bottom sheet.
+- Exported `breakPoints`, `breakPointType`, and `mediaToClass`.
+
+### Changed
+- Menu no longer uses the fixed `<=480px` panel; the Drawer sheet replaces it and `targetEl` is only needed in anchored mode.
 
 ### Fixed
 - Drawer slides in when first mounted open.

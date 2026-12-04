@@ -288,7 +288,7 @@ SCSS: `@include breakpoint.apply-to-breakpoint(lg) { ... }` and
 `sm-to-lg`, `md-to-lg`, etc. selectors).
 
 TypeScript: `breakPoints` is exported as an enum, and components such as
-`NavBar` accept a `media` map, for example
+`NavBar` and `Menu` accept a `media` map, for example
 `media={{ md: breakPoints.lg }}`.
 
 ## Components
@@ -570,7 +570,7 @@ below them or override the variables to shift the whole scale.
 | ------------- | --------------------- | ------------------------------------------------------------------------------------------- |
 | `Drawer`      | `direction`, `onClose`| `direction` is `left \| right \| top \| bottom`; `isOpen` defaults to `true`. `variant="sheet"` adds a scrolling surface with a rounded free edge and safe-area padding on any edge, and drops the backdrop blur. |
 | `Modal`       | `isOpen`, `onClose`, `children` | Optional `transitionSourceRef` morphs the dialog from/to the element that opened it. Uses `document.startViewTransition`; compose with `Modal.Title`, `Modal.HelpText`, `Modal.Body`, `Modal.Actions`. |
-| `Menu`        | `isOpen`, `onClose`, `items` | Needs `targetEl` (a `DOMRect`) or it renders nothing. Items are action items, nested items, or `"separator"`. |
+| `Menu`        | `isOpen`, `onClose`, `items` | `targetEl` is required in anchored mode. At `sm`/`md` it renders a Drawer bottom sheet; `media` maps the layout like `NavBar`, and `ariaLabel` names the sheet. Items are action items, nested items, or `"separator"`. |
 | `BottomSheet` | `open`, `onClose`, `children` | Pull-down sheet; closes when the wrapper is scrolled back to the top. |
 | `AppLayer`    | —                     | Low-level overlay wrapper. `blockBottomLayers` locks history; `closeOnEscape` calls `onClose`. |
 

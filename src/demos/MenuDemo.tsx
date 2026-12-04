@@ -6,7 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Button, Menu } from "../components";
-import { fillOptions } from "../providers/Theme/types";
+import { breakPoints, fillOptions } from "../providers/Theme/types";
 import {
   DemoNote,
   DemoPage,
@@ -45,14 +45,16 @@ const items = [
 export const MenuDemo = () => {
   const [targetEl, setTargetEl] = useState<DOMRect>();
   const [compactTargetEl, setCompactTargetEl] = useState<DOMRect>();
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const close = () => setTargetEl(undefined);
   const closeCompact = () => setCompactTargetEl(undefined);
+  const closeSheet = () => setSheetOpen(false);
 
   return (
     <DemoPage
       title="Menu"
-      description="Portalled menu with icons, separators and nested submenus."
+      description="Portalled menu with icons, separators and nested submenus. Below 600px it opens as a Drawer sheet."
     >
       <DemoSection title="Nested menu">
         <DemoRow>
@@ -71,12 +73,14 @@ export const MenuDemo = () => {
           targetEl={targetEl}
           onClose={close}
           items={items}
+          ariaLabel="Actions"
           hideLeadingIcon={false}
         />
 
         <DemoNote>
           Nested items open a second menu; selecting an action closes the root
-          menu.
+          menu. On small screens the root menu becomes a sheet and nested items
+          stay anchored.
         </DemoNote>
       </DemoSection>
 
@@ -99,12 +103,52 @@ export const MenuDemo = () => {
           compact
           fitContent
           hideLeadingIcon
+          ariaLabel="Actions"
           items={[
             { label: "First", onClick: closeCompact },
             { label: "Second", onClick: closeCompact },
           ]}
           position={[{ vertical: "bottom", horizontal: "right" }]}
         />
+      </DemoSection>
+
+      <DemoSection
+        title="Forced sheet"
+        description="media={breakPoints.md} uses the sheet layout at every width; media={breakPoints.lg} keeps the menu anchored."
+      >
+        <DemoRow>
+          <Button
+            fill={fillOptions.tonal}
+            onClick={() => setSheetOpen(true)}
+          >
+            Open sheet menu
+          </Button>
+        </DemoRow>
+
+        <Menu
+          isOpen={sheetOpen}
+          onClose={closeSheet}
+          media={breakPoints.md}
+          items={[
+            {
+              label: "Edit",
+              leadingIcon: PencilSimpleIcon,
+              onClick: closeSheet,
+            },
+            {
+              label: "Delete",
+              leadingIcon: TrashIcon,
+              onClick: closeSheet,
+            },
+          ]}
+          ariaLabel="Actions"
+        />
+
+        <DemoNote>
+          The sheet uses the Drawer bottom variant: the Drawer provides the
+          surface and rounded top edge, while the menu itself becomes
+          transparent.
+        </DemoNote>
       </DemoSection>
     </DemoPage>
   );

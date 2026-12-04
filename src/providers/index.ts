@@ -9,7 +9,14 @@ export {
   variantClasses,
 } from "./Theme/variants";
 export type { ColorMode, Fill, Size, VariantProps } from "./Theme/variants";
-export { colorOptions, fillOptions, sizeOptions } from "./Theme/types";
+export {
+  breakPoints,
+  colorOptions,
+  fillOptions,
+  sizeOptions,
+} from "./Theme/types";
+export type { breakPointType } from "./Theme/types";
+export { mediaToClass } from "./Theme/media";
 export { ToastProvider } from "./Toast/ToastProvider";
 export { useToast } from "./Toast/ToastContext";
 export type {

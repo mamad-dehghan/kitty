@@ -190,9 +190,12 @@ literal HSL triplets.
 - `Modal`: compose with `Modal.Title`, `Modal.HelpText`, `Modal.Body`,
   `Modal.Actions`. It calls `document.startViewTransition`; keep that in mind
   for unsupported browsers/tests.
-- `Menu`: `targetEl` is a `DOMRect`; without it the menu returns `null`.
-  Items are action items (`onClick`), nested items (`items`), or
-  `"separator"`. `layerID` is generated internally.
+- `Menu`: `targetEl` is a `DOMRect` in anchored mode; without it the menu
+  returns `null` there. At `sm`/`md` it renders a Drawer bottom sheet and only
+  needs `isOpen`/`onClose`/`items`; `media` maps the layout like `NavBar` and
+  `ariaLabel` names the sheet. Items are action items (`onClick`), nested items
+  (`items`), or `"separator"`. Nested menus stay anchored and portal into the
+  Drawer layer.
 - `BottomSheet`: `open` + `onClose`; it closes when its wrapper is scrolled
   back to the top.
 - `FABMenu`: fixed bottom-end and portalled through `AppLayer`; pass

@@ -15,3 +15,17 @@ export const mediaToClass = (media?: breakPointType) => {
     (breakpoint) => `${breakpoint}-to-${media[breakpoint] ?? breakpoint}`,
   );
 };
+
+export const mediaAt = (
+  media: breakPointType | undefined,
+  breakpoint: breakPoints,
+): breakPoints =>
+  typeof media === "string" ? media : (media?.[breakpoint] ?? breakpoint);
+
+export const isSheetLayout = (
+  media: breakPointType | undefined,
+  breakpoint: breakPoints,
+) => {
+  const layout = mediaAt(media, breakpoint);
+  return layout === breakPoints.sm || layout === breakPoints.md;
+};

@@ -1,7 +1,6 @@
 @use "../../providers/Theme/typography" as typography;
 @use "../../providers/Theme/palette" as palette;
 @use "../../providers/Theme/elevation" as elevation;
-@use "../../providers/Theme/animation" as animation;
 
 .menu {
     @include elevation.elevation-shadow-1();
@@ -127,47 +126,16 @@
     //  width: var(--scrollbar-size);
     //}
 }
-@media (width <= 480px) {
-    //   .menu-layer {
-    //     // background-color: aqua;
-    //     backdrop-filter: blur(1px);
-    //   }
-    .menu {
-        min-width: 100%;
-        top: 100vh;
-        &:last-of-type {
-            @include animation.animation-slide-Y(0px, -100%);
-            // animation: mobile-menu-up 200ms linear 1;
-            // transform: translateY(-100%);
-        }
-        &:not(:last-of-type) {
-            pointer-events: none;
-            @include animation.animation-slide-Y(-100%, 0px);
-            // animation: mobile-menu-down 200ms linear 1;
-            // transform: translateY(0);
-        }
-        &.compact {
-            .menu-item {
-                height: 3rem;
-            }
-        }
-    }
-}
 
-@keyframes mobile-menu-up {
-    0% {
-        transform: translateY(0);
-    }
-    100% {
-        transform: translateY(-100%);
-    }
-}
-
-@keyframes mobile-menu-down {
-    0% {
-        transform: translateY(-100%);
-    }
-    100% {
-        transform: translateY(0);
-    }
+// Inside a Drawer sheet the drawer provides the surface, so the menu drops
+// its own floating card styling and leaves room for the rounded top edge.
+.menu.menu--sheet {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding-block: 16px 8px;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
 }
