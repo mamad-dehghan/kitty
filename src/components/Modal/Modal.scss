@@ -58,4 +58,20 @@
         gap: 8px;
         padding-block-start: 8px;
     }
+
+    &--sheet {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        max-height: none;
+        padding-block: 16px 8px;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        justify-content: flex-start;
+
+        .modal-body {
+            overflow: visible;
+        }
+    }
 }

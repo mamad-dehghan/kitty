@@ -189,7 +189,9 @@ literal HSL triplets.
   edge and drops the backdrop blur.
 - `Modal`: compose with `Modal.Title`, `Modal.HelpText`, `Modal.Body`,
   `Modal.Actions`. It calls `document.startViewTransition`; keep that in mind
-  for unsupported browsers/tests.
+  for unsupported browsers/tests. At `sm`/`md` it renders a Drawer bottom sheet
+  and `transitionSourceRef` only applies to the centered dialog; `media` maps
+  the layout and `ariaLabel` names the dialog.
 - `Menu`: `targetEl` is a `DOMRect` in anchored mode; without it the menu
   returns `null` there. At `sm`/`md` it renders a Drawer bottom sheet and only
   needs `isOpen`/`onClose`/`items`; `media` maps the layout like `NavBar` and

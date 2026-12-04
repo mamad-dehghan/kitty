@@ -8,7 +8,11 @@ import {
   useState,
 } from "react";
 import { createPortal, flushSync } from "react-dom";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { AppLayer } from "../../providers/AppLayer/AppLayer";
+import { isSheetLayout } from "../../providers/Theme/media";
+import { type breakPointType } from "../../providers/Theme/types";
+import { Drawer } from "../Drawer/Drawer";
 import "./Modal.scss";
 
 interface ModalProps {
@@ -16,6 +20,10 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   transitionSourceRef?: RefObject<HTMLElement | null>;
+  /** Maps the centered/sheet layout to breakpoints. */
+  media?: breakPointType;
+  /** Accessible name for the dialog. */
+  ariaLabel?: string;
 }
 
 const TRANSITION_NAME_PROPERTY = "view-transition-name";
@@ -41,11 +49,12 @@ const setStyle = (element: HTMLElement, property: string, value: string) => {
   }
 };
 
-export const Modal = ({
+const ModalDialog = ({
   isOpen,
   onClose,
   children,
   transitionSourceRef,
+  ariaLabel,
 }: ModalProps) => {
   const id = useId();
   const transitionName = `modal-${id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -290,6 +299,9 @@ export const Modal = ({
       blockBottomLayers
       onClick={onClose}
       className="modal-layer"
+      role="dialog"
+      aria-modal="true"
+      aria-label={ariaLabel}
     >
       <div
         className="modal"
@@ -304,6 +316,32 @@ export const Modal = ({
       </div>
     </AppLayer>,
     document.getElementById("theme-provider")!,
+  );
+};
+
+const ModalSheet = ({ isOpen, onClose, children, ariaLabel }: ModalProps) => {
+  return (
+    <Drawer
+      isOpen={isOpen}
+      direction="bottom"
+      variant="sheet"
+      onClose={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={ariaLabel}
+    >
+      <div className="modal modal--sheet">{children}</div>
+    </Drawer>
+  );
+};
+
+export const Modal = (props: ModalProps) => {
+  const breakpoint = useBreakpoint();
+
+  return isSheetLayout(props.media, breakpoint) ? (
+    <ModalSheet {...props} />
+  ) : (
+    <ModalDialog {...props} />
   );
 };
 

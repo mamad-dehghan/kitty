@@ -1,6 +1,11 @@
 import { useRef, useState } from "react";
 import { Button, Modal } from "../components";
-import { colorOptions, fillOptions } from "../providers/Theme/types";
+import {
+  breakPoints,
+  type breakPointType,
+  colorOptions,
+  fillOptions,
+} from "../providers/Theme/types";
 import {
   DemoNote,
   DemoPage,
@@ -17,11 +22,13 @@ export const ModalDemo = () => {
   const [boundTrigger, setBoundTrigger] = useState<"profile" | "settings">(
     "profile",
   );
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  const [layoutMedia, setLayoutMedia] = useState<breakPointType>();
 
   return (
     <DemoPage
       title="Modal"
-      description="View-transition powered dialog composed from Title, HelpText, Body and Actions."
+      description="View-transition powered dialog composed from Title, HelpText, Body and Actions. Below 600px it docks as a Drawer sheet."
     >
       <DemoSection title="Basic modal">
         <DemoRow>
@@ -56,8 +63,68 @@ export const ModalDemo = () => {
       </DemoSection>
 
       <DemoSection
+        title="Responsive layout"
+        description="Below 600px the dialog docks as a bottom sheet. media={breakPoints.md} forces the sheet everywhere; media={breakPoints.lg} keeps the centered dialog."
+      >
+        <DemoRow>
+          <Button
+            onClick={() => {
+              setLayoutMedia(undefined);
+              setLayoutOpen(true);
+            }}
+          >
+            Responsive
+          </Button>
+          <Button
+            fill={fillOptions.outline}
+            onClick={() => {
+              setLayoutMedia(breakPoints.md);
+              setLayoutOpen(true);
+            }}
+          >
+            Sheet everywhere
+          </Button>
+          <Button
+            fill={fillOptions.outline}
+            onClick={() => {
+              setLayoutMedia(breakPoints.lg);
+              setLayoutOpen(true);
+            }}
+          >
+            Dialog everywhere
+          </Button>
+        </DemoRow>
+
+        <Modal
+          isOpen={layoutOpen}
+          onClose={() => setLayoutOpen(false)}
+          media={layoutMedia}
+          ariaLabel="Responsive modal"
+        >
+          <Modal.Title>Responsive modal</Modal.Title>
+          <Modal.HelpText>
+            This dialog follows the viewport, or the media override.
+          </Modal.HelpText>
+          <Modal.Body>
+            <p>
+              At sm/md the content docks to the bottom, scrolls as one surface
+              and drops the view-transition morph.
+            </p>
+          </Modal.Body>
+          <Modal.Actions>
+            <Button onClick={() => setLayoutOpen(false)}>Close</Button>
+          </Modal.Actions>
+        </Modal>
+
+        <DemoNote>
+          `media` maps each breakpoint to a layout, like `NavBar` and `Menu`.
+          `transitionSourceRef` only applies to the centered dialog.
+        </DemoNote>
+      </DemoSection>
+
+      <DemoSection
         title="Bound to the trigger button"
-        description="Pass the clicked button ref to transitionSourceRef so the modal morphs out of it when opening and back into it when closing."
+        description="This demo forces the centered layout with media={breakPoints.lg} so the view-transition morph stays visible on phones too."
       >
         <DemoRow>
           <Button
@@ -84,6 +151,7 @@ export const ModalDemo = () => {
         <Modal
           isOpen={boundOpen}
           onClose={() => setBoundOpen(false)}
+          media={breakPoints.lg}
           transitionSourceRef={
             boundTrigger === "profile" ? profileButtonRef : settingsButtonRef
           }
@@ -110,7 +178,11 @@ export const ModalDemo = () => {
         <DemoNote>
           transitionSourceRef receives the ref of whichever button opened the
           modal. Swap between the two buttons to see the transition morph from
-          each one.
+          each one. This section uses `media={breakPoints.lg}` so the centered
+          dialog and its morph remain available on phone-sized screens. If the
+          sheet layout is active (omit `media` or use `media={breakPoints.md}`),
+          the dialog becomes a sheet and `transitionSourceRef` is ignored, so
+          no transform plays.
         </DemoNote>
       </DemoSection>
 
