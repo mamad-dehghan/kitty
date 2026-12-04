@@ -9,6 +9,14 @@ test("drawer starts closed so the first mount animates", () => {
   expect(source).toContain("useDeferredState(isOpen, isOpen ? 0 : 200, false)");
 });
 
+test("drawer keeps its edge while closing", () => {
+  expect(source).toContain(
+    "const [renderedDirection, setRenderedDirection] = useState(direction)",
+  );
+  expect(source).toContain("if (isOpen && renderedDirection !== direction)");
+  expect(source).toContain("direction-${renderedDirection}");
+});
+
 test("drawer applies the sheet variant classes", () => {
   expect(source).toContain("drawer-layer--sheet");
   expect(source).toContain("drawer-content--sheet");

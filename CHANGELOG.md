@@ -9,6 +9,7 @@ All notable changes to Kitty are documented here.
 
 ### Fixed
 - Drawer slides in when first mounted open.
+- Drawer keeps its edge while closing when `direction` changes with `isOpen`.
 
 ## [0.2.0] - 2026-11-26
 

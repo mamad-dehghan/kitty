@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { type HTMLAttributes } from "react";
+import { type HTMLAttributes, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDeferredState } from "../../hooks/useDeferredState";
 import { AppLayer } from "../../providers/AppLayer/AppLayer";
@@ -32,6 +32,11 @@ export const Drawer = ({
 }: props) => {
   // Start closed so a drawer mounted open still plays its enter transition.
   const aa = useDeferredState(isOpen, isOpen ? 0 : 200, false);
+  // Keep the open edge while closing even if the parent switches direction.
+  const [renderedDirection, setRenderedDirection] = useState(direction);
+  if (isOpen && renderedDirection !== direction) {
+    setRenderedDirection(direction);
+  }
   if (!isOpen && !aa) return null;
 
   const sheet = variant === "sheet";
@@ -42,7 +47,7 @@ export const Drawer = ({
       blockBottomLayers
       className={classNames(
         "drawer-layer",
-        `direction-${direction}`,
+        `direction-${renderedDirection}`,
         className,
         sheet && "drawer-layer--sheet",
       )}
