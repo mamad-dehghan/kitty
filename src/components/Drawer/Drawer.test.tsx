@@ -17,6 +17,11 @@ test("drawer keeps its edge while closing", () => {
   expect(source).toContain("direction-${renderedDirection}");
 });
 
+test("drawer blocks lower layers and closes on Escape by default", () => {
+  expect(source).toContain("blockBottomLayers = true");
+  expect(source).toContain("closeOnEscape = true");
+});
+
 test("drawer applies the sheet variant classes", () => {
   expect(source).toContain("drawer-layer--sheet");
   expect(source).toContain("drawer-content--sheet");

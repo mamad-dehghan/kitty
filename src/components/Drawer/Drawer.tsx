@@ -8,9 +8,9 @@ import "./Drawer.scss";
 type directions = "left" | "right" | "top" | "bottom";
 
 type props = {
-  /** @default false */
+  /** @default true */
   blockBottomLayers?: boolean;
-  /** @default false */
+  /** @default true */
   closeOnEscape?: boolean;
   /** @default true */
   isOpen?: boolean;
@@ -28,6 +28,8 @@ export const Drawer = ({
   children,
   mountElement,
   variant = "default",
+  blockBottomLayers = true,
+  closeOnEscape = true,
   ...others
 }: props) => {
   // Start closed so a drawer mounted open still plays its enter transition.
@@ -43,8 +45,8 @@ export const Drawer = ({
 
   return createPortal(
     <AppLayer
-      closeOnEscape
-      blockBottomLayers
+      closeOnEscape={closeOnEscape}
+      blockBottomLayers={blockBottomLayers}
       className={classNames(
         "drawer-layer",
         `direction-${renderedDirection}`,
