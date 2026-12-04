@@ -1,4 +1,3 @@
-@use "../../providers/Theme/animation" as animation;
 @use "../../providers/Theme/elevation" as elevation;
 
 @mixin drawer-sheet-surface() {
@@ -37,13 +36,7 @@
             height: 100%;
             &.open {
                 transform: translateX(100%);
-                // right: 0;
-                // @include animation.animation-slide-X(-100%, 0px);
             }
-            /* &:not(.open) { */
-            // right: 0;
-            // @include animation.animation-slide-X(-100%, 0px);
-            /* } */
         }
     }
     &.direction-top {
@@ -52,13 +45,7 @@
             width: 100%;
             &.open {
                 transform: translateY(100%);
-                // bottom: 0;
-                // @include animation.animation-slide-Y(-100%, 0px);
             }
-            /* &:not(.open) { */
-            // bottom: 0;
-            // @include animation.animation-slide-Y(-100%, 0px);
-            /* } */
         }
     }
     &.direction-bottom {
@@ -67,13 +54,7 @@
             width: 100%;
             &.open {
                 transform: translateY(-100%);
-                // top: 100vh;
-                // @include animation.animation-slide-Y(0px, -100%);
             }
-            /* &:not(.open) { */
-            // top: 100vh;
-            // @include animation.animation-slide-Y(0px, -100%);
-            /* } */
         }
     }
 }
@@ -114,12 +95,4 @@
     max-height: 90dvh;
     border-radius: var(--radius-extra-large) var(--radius-extra-large) 0 0;
     padding-block-end: max(0px, env(safe-area-inset-bottom, 0px));
-}
-
-// temproary
-.inside {
-    width: 20rem;
-    height: 30rem;
-    // @include elevation.elevation-shadow-1();
-    // @include elevation.elevation-1();
 }

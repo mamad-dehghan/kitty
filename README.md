@@ -687,7 +687,7 @@ packages/kitty/
 │   │   ├── IconButton/
 │   │   ├── Input/
 │   │   ├── LoadingIndicator/
-│   │   ├── Menu/           # Menu.tsx, MenuItem.tsx, DrawerMenu.tsx
+│   │   ├── Menu/           # Menu.tsx, MenuItem.tsx, menuSheetHeight.ts
 │   │   ├── Modal/
 │   │   ├── MultiContent/
 │   │   ├── MultiItemInput/
