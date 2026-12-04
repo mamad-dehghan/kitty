@@ -390,7 +390,7 @@ small hook.
 | `Checkbox`       | —                     | `colorMode` defaults to `primary`; native checkbox plus decorative icons; supports `indeterminate`. |
 | `RadioButton`    | —                     | `colorMode` defaults to `primary`; native radio input with decorative icons.                   |
 | `Switch`         | —                     | Controlled via the hidden input's `checked`/`onChange`; `checkedColorMode`, `uncheckedColorMode`, icon flags. |
-| `Select`         | `options`             | Combobox + listbox. `value`/`defaultValue`, `onChange(value)`, `label`, `placeholder`, `colorMode`, `fill`, `fullWidth`, `hideCaret`, `name`, `disabled`, `required`. |
+| `Select`         | `options`             | Combobox + listbox. `value`/`defaultValue`, `onChange(value)`, `label`, `placeholder`, `colorMode`, `fill`, `fullWidth`, `hideCaret`, `name`, `disabled`, `required`, `media`. At `sm`/`md` the listbox opens in a Drawer sheet; anchored placement uses `position`/`margins`. |
 
 All input controls use the same `colorMode` / `fill` props:
 

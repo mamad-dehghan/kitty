@@ -44,7 +44,7 @@ export const SelectDemo = () => {
   return (
     <DemoPage
       title="Select"
-      description="Select-only combobox with a portalled listbox, keyboard navigation and type-ahead."
+      description="Select-only combobox with a portalled listbox, keyboard navigation and type-ahead. Below 600px the listbox opens as a Drawer sheet."
     >
       <DemoSection title="Controlled">
         <Select
@@ -56,7 +56,9 @@ export const SelectDemo = () => {
         />
         <p id={hintId} className="demo-note">
           Arrow keys move, Home/End jump, Enter/Space select, Escape closes,
-          and typing a letter jumps to a matching option.
+          and typing a letter jumps to a matching option. On small screens the
+          options open in a bottom sheet; focus stays on the listbox so the same
+          keys work there.
         </p>
       </DemoSection>
 

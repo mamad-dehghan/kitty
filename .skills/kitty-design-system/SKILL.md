@@ -196,6 +196,9 @@ literal HSL triplets.
   `ariaLabel` names the sheet. Nested items drill down inside the sheet with
   `MultiContent` and a Back row; anchored menus keep their nested popovers.
   Items are action items (`onClick`), nested items (`items`), or `"separator"`.
+- `Select`: at `sm`/`md` the listbox renders in a Drawer bottom sheet with
+  focus and `aria-activedescendant` on the listbox; above that it stays
+  anchored with `PlaceFinder`. `media` overrides the layout.
 - `BottomSheet`: `open` + `onClose`; it closes when its wrapper is scrolled
   back to the top.
 - `FABMenu`: fixed bottom-end and portalled through `AppLayer`; pass

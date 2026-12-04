@@ -87,6 +87,12 @@
   overscroll-behavior: contain;
 }
 
+.menu.menu--sheet.select--listbox--sheet {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
 .select--option {
   cursor: pointer;
 

@@ -13,10 +13,17 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { AppLayer } from "../../providers/AppLayer/AppLayer";
-import { colorOptions, fillOptions } from "../../providers/Theme/types";
+import { isSheetLayout } from "../../providers/Theme/media";
+import {
+  type breakPointType,
+  colorOptions,
+  fillOptions,
+} from "../../providers/Theme/types";
 import { colorClass } from "../../providers/Theme/variants";
 import { Button } from "../Button/Button";
+import { Drawer } from "../Drawer/Drawer";
 import { type marginsT, type positionType } from "../PlaceFinder/finder";
 import { PlaceFinder } from "../PlaceFinder/PlaceFinder";
 import "./Select.scss";
@@ -50,15 +57,14 @@ export interface ISelectProps<T extends string | number = string>
   fullWidth?: boolean;
   position?: positionType;
   margins?: marginsT;
+  /** Maps the anchored/sheet layout to breakpoints. */
+  media?: breakPointType;
   /** Hides the trailing caret icon. */
   hideCaret?: boolean;
   /** Renders a hidden input so the value is submitted with a form. */
   name?: string;
   required?: boolean;
 }
-
-const isMobile = () =>
-  typeof window !== "undefined" && window.innerWidth <= 480;
 
 const DEFAULT_POSITION: positionType = [
   { vertical: "bottom", horizontal: "left" },
@@ -84,6 +90,7 @@ export const Select = <T extends string | number = string>({
   fullWidth,
   position = DEFAULT_POSITION,
   margins = DEFAULT_MARGINS,
+  media,
   hideCaret,
   name,
   required,
@@ -131,9 +138,14 @@ export const Select = <T extends string | number = string>({
   const [targetEl, setTargetEl] = useState<DOMRect>();
   const [triggerWidth, setTriggerWidth] = useState<number>();
 
+  const breakpoint = useBreakpoint();
+  const isSheet = isSheetLayout(media, breakpoint);
+
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const sheetListboxRef = useRef<HTMLDivElement>(null);
   const typeahead = useRef("");
   const typeaheadTimer = useRef<number | undefined>(undefined);
+  const focusTimer = useRef<number | undefined>(undefined);
 
   const optionId = useCallback(
     (index: number) => `${id}-option-${index}`,
@@ -148,13 +160,29 @@ export const Select = <T extends string | number = string>({
 
   const closeAndFocus = useCallback(() => {
     close();
-    triggerRef.current?.focus();
-  }, [close]);
+
+    if (focusTimer.current !== undefined)
+      window.clearTimeout(focusTimer.current);
+
+    if (isSheet) {
+      focusTimer.current = window.setTimeout(() => {
+        focusTimer.current = undefined;
+        triggerRef.current?.focus();
+      }, 240);
+    } else {
+      triggerRef.current?.focus();
+    }
+  }, [close, isSheet]);
 
   const open = useCallback(
     (nextActiveIndex?: number) => {
       const trigger = triggerRef.current;
       if (!trigger || disabled) return;
+
+      if (focusTimer.current !== undefined) {
+        window.clearTimeout(focusTimer.current);
+        focusTimer.current = undefined;
+      }
 
       const rect = trigger.getBoundingClientRect();
       setTargetEl(rect);
@@ -236,9 +264,8 @@ export const Select = <T extends string | number = string>({
     [activeIndex, isOpen, open, options],
   );
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    onKeyDown?.(event);
-    if (event.defaultPrevented || disabled) return;
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (disabled) return;
 
     switch (event.key) {
       case "ArrowDown":
@@ -299,6 +326,12 @@ export const Select = <T extends string | number = string>({
     }
   };
 
+  const handleTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented) return;
+    handleKeyDown(event);
+  };
+
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
     if (event.defaultPrevented || disabled) return;
@@ -307,7 +340,7 @@ export const Select = <T extends string | number = string>({
   };
 
   const handleBlur = () => {
-    if (isOpen) close();
+    if (isOpen && !isSheet) close();
   };
 
   // Keep the active option in view while navigating with the keyboard.
@@ -317,6 +350,17 @@ export const Select = <T extends string | number = string>({
       .getElementById(`${id}-option-${activeIndex}`)
       ?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, id, isOpen]);
+
+  // Move focus into the sheet listbox once the Drawer has mounted.
+  useEffect(() => {
+    if (!isOpen || !isSheet) return;
+
+    const frame = requestAnimationFrame(() => {
+      sheetListboxRef.current?.focus();
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen, isSheet]);
 
   // Clamp the active index if the options change while the listbox is open.
   useEffect(() => {
@@ -328,9 +372,60 @@ export const Select = <T extends string | number = string>({
     () => () => {
       if (typeaheadTimer.current !== undefined)
         window.clearTimeout(typeaheadTimer.current);
+      if (focusTimer.current !== undefined)
+        window.clearTimeout(focusTimer.current);
     },
     [],
   );
+
+  const renderOptions = () =>
+    options.length ? (
+      options.map((option, index) => {
+        const OptionIcon = option.icon;
+        const isSelected = index === selectedIndex;
+
+        return (
+          <div
+            key={`${String(option.value)}-${index}`}
+            id={optionId(index)}
+            role="option"
+            aria-selected={isSelected}
+            aria-disabled={option.disabled || undefined}
+            className={classNames(
+              "menu-item",
+              "select--option",
+              index === activeIndex && "element--focused",
+              option.disabled && "disabled",
+              isSelected && "select--option--selected",
+            )}
+            onMouseEnter={() => {
+              if (!option.disabled) setActiveIndex(index);
+            }}
+            // Keep focus in the listbox so aria-activedescendant keeps
+            // announcing the active option.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={(event) => {
+              event.stopPropagation();
+              choose(index);
+            }}
+          >
+            {OptionIcon ? (
+              <span className="leading-icon">
+                <OptionIcon weight="regular" />
+              </span>
+            ) : undefined}
+            <span className="content">{option.label}</span>
+            {isSelected ? (
+              <span className="trailing-icon" aria-hidden="true">
+                <CheckIcon weight="bold" />
+              </span>
+            ) : undefined}
+          </div>
+        );
+      })
+    ) : (
+      <div className="select--empty">No options</div>
+    );
 
   return (
     <div
@@ -369,7 +464,9 @@ export const Select = <T extends string | number = string>({
          */
         aria-owns={isOpen ? listboxId : undefined}
         aria-activedescendant={
-          isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined
+          isOpen && !isSheet && activeIndex >= 0
+            ? optionId(activeIndex)
+            : undefined
         }
         aria-labelledby={ariaLabelledBy ?? (label ? labelId : undefined)}
         aria-required={required || undefined}
@@ -384,7 +481,7 @@ export const Select = <T extends string | number = string>({
         }
         iconSide="end"
         onClick={handleClick}
-        onKeyDown={handleKeyDown}
+        onKeyDown={handleTriggerKeyDown}
         onBlur={(event) => {
           onBlur?.(event);
           handleBlur();
@@ -410,7 +507,40 @@ export const Select = <T extends string | number = string>({
         />
       ) : undefined}
 
-      {isOpen && targetEl
+      {isSheet ? (
+        <Drawer
+          isOpen={isOpen}
+          direction="bottom"
+          variant="sheet"
+          onClose={closeAndFocus}
+          role="dialog"
+          aria-modal="true"
+          aria-label={
+            typeof label === "string" ? label : "Select options"
+          }
+        >
+          <div
+            ref={sheetListboxRef}
+            id={listboxId}
+            role="listbox"
+            tabIndex={-1}
+            aria-labelledby={label ? labelId : undefined}
+            aria-activedescendant={
+              activeIndex >= 0 ? optionId(activeIndex) : undefined
+            }
+            className={classNames(
+              "menu menu--sheet select--listbox select--listbox--sheet fit-content",
+              colorClass(colorMode),
+            )}
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={handleKeyDown}
+          >
+            {renderOptions()}
+          </div>
+        </Drawer>
+      ) : undefined}
+
+      {isOpen && !isSheet && targetEl
         ? createPortal(
             <AppLayer
               className="select--layer"
@@ -419,7 +549,6 @@ export const Select = <T extends string | number = string>({
               onClick={close}
             >
               <PlaceFinder
-                disablePositioning={isMobile()}
                 targetEl={targetEl}
                 position={position}
                 margins={margins}
@@ -433,58 +562,10 @@ export const Select = <T extends string | number = string>({
                     "menu select--listbox scroller fit-content",
                     colorClass(colorMode),
                   )}
-                  style={{
-                    minWidth: isMobile() ? undefined : triggerWidth,
-                  }}
+                  style={{ minWidth: triggerWidth }}
                   onClick={(event) => event.stopPropagation()}
                 >
-                  {options.length ? (
-                    options.map((option, index) => {
-                      const OptionIcon = option.icon;
-                      const isSelected = index === selectedIndex;
-
-                      return (
-                        <div
-                          key={`${String(option.value)}-${index}`}
-                          id={optionId(index)}
-                          role="option"
-                          aria-selected={isSelected}
-                          aria-disabled={option.disabled || undefined}
-                          className={classNames(
-                            "menu-item",
-                            "select--option",
-                            index === activeIndex && "element--focused",
-                            option.disabled && "disabled",
-                            isSelected && "select--option--selected",
-                          )}
-                          onMouseEnter={() => {
-                            if (!option.disabled) setActiveIndex(index);
-                          }}
-                          // Keep focus on the combobox so aria-activedescendant
-                          // keeps announcing the active option.
-                          onMouseDown={(event) => event.preventDefault()}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            choose(index);
-                          }}
-                        >
-                          {OptionIcon ? (
-                            <span className="leading-icon">
-                              <OptionIcon weight="regular" />
-                            </span>
-                          ) : undefined}
-                          <span className="content">{option.label}</span>
-                          {isSelected ? (
-                            <span className="trailing-icon" aria-hidden="true">
-                              <CheckIcon weight="bold" />
-                            </span>
-                          ) : undefined}
-                        </div>
-                      );
-                    })
-                  ) : (
-                    <div className="select--empty">No options</div>
-                  )}
+                  {renderOptions()}
                 </div>
               </PlaceFinder>
             </AppLayer>,

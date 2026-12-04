@@ -7,6 +7,7 @@ All notable changes to Kitty are documented here.
 ### Added
 - Drawer `variant="sheet"` surface for all four edges.
 - Menu `media` and `ariaLabel` props; at `sm`/`md` the menu renders as a Drawer bottom sheet.
+- Select `media` prop; at `sm`/`md` the listbox opens in a Drawer bottom sheet.
 - Exported `breakPoints`, `breakPointType`, and `mediaToClass`.
 
 ### Changed
