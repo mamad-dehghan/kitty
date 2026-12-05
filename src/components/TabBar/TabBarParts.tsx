@@ -52,6 +52,16 @@ type tabPanelProps = {
 export const clampIndex = (index: number, length: number) =>
   Math.min(Math.max(index, 0), Math.max(length - 1, 0));
 
+/** Horizontal scroll needed to bring a tab fully inside its bar. */
+export const getTabRevealOffset = (
+  bar: Pick<DOMRect, "left" | "right">,
+  tab: Pick<DOMRect, "left" | "right">,
+) => {
+  if (tab.left < bar.left) return tab.left - bar.left;
+  if (tab.right > bar.right) return tab.right - bar.right;
+  return 0;
+};
+
 export const getTabId = (baseId: string, index: number) =>
   `${baseId}-tab-${index}`;
 

@@ -15,6 +15,7 @@
         position: relative;
         display: flex;
         flex-flow: row nowrap;
+        justify-content: safe center;
         flex-shrink: 0;
         overflow-x: auto;
         scrollbar-width: none;
@@ -40,7 +41,8 @@
         .tab {
             border: none;
             background-color: transparent;
-            flex: 1 0 fit-content;
+            flex: 1 0 0;
+            max-width: var(--tab-max-width, none);
             cursor: pointer;
 
             .tab-content {
@@ -94,8 +96,9 @@
 
             .tab-title {
                 @include typography.titleSmall();
-                // for indicator min width
-                min-width: 24px;
+                // 24px indicator + 2px inset on each side
+                min-width: 28px;
+                white-space: nowrap;
             }
 
             &.active {

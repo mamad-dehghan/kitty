@@ -2,7 +2,9 @@ import classNames from "classnames";
 import {
   type KeyboardEvent,
   useCallback,
+  useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -12,6 +14,7 @@ import { ScrollTabPages } from "./ScrollTabPages";
 import {
   getPanelId,
   getTabId,
+  getTabRevealOffset,
   type TabContentHandle,
   type TabItem,
 } from "./TabBarParts";
@@ -71,6 +74,70 @@ export const TabBar = ({
 
   const contentRef = useRef<TabContentHandle>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // Cap fixed tabs at the widest label so wide screens do not stretch them.
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+
+    let cancelled = false;
+
+    const updateCap = () => {
+      if (cancelled) return;
+
+      let widest = 0;
+
+      for (const tab of tabRefs.current) {
+        const content = tab?.querySelector<HTMLElement>(".tab-content");
+        if (!content) continue;
+
+        const style = getComputedStyle(content);
+        const padding =
+          parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+        const inner = Array.from(content.children).reduce(
+          (width, child) =>
+            Math.max(width, child.getBoundingClientRect().width),
+          0,
+        );
+
+        widest = Math.max(widest, inner + padding);
+      }
+
+      if (widest > 0) {
+        bar.style.setProperty("--tab-max-width", `${Math.ceil(widest)}px`);
+      }
+    };
+
+    updateCap();
+
+    const observer = new ResizeObserver(updateCap);
+    for (const tab of tabRefs.current) {
+      const content = tab?.querySelector(".tab-content");
+      if (!content) continue;
+      for (const child of content.children) observer.observe(child);
+    }
+
+    void document.fonts?.ready.then(updateCap);
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [tabs]);
+
+  // Keep the selected tab visible when the header overflows.
+  useEffect(() => {
+    const bar = barRef.current;
+    const tab = tabRefs.current[activeTabIndex];
+    if (!bar || !tab) return;
+
+    const offset = getTabRevealOffset(
+      bar.getBoundingClientRect(),
+      tab.getBoundingClientRect(),
+    );
+    if (offset !== 0) bar.scrollLeft += offset;
+  }, [activeTabIndex]);
 
   const handleActiveChange = useCallback((title: string) => {
     setActive((current) => (current === title ? current : title));
@@ -135,6 +202,7 @@ export const TabBar = ({
   return (
     <div className="tab-page" id={id}>
       <div
+        ref={barRef}
         className="tab-bar"
         role="tablist"
         aria-label={ariaLabel}
@@ -211,9 +279,11 @@ const Tab = ({
       onKeyDown={(event) => onKeyDown(event, index)}
     >
       <div className="tab-content">
-        <div className="tab-icon">
-          {Icon ? <Icon weight={isActive ? "fill" : "regular"} /> : undefined}
-        </div>
+        {Icon ? (
+          <div className="tab-icon">
+            <Icon weight={isActive ? "fill" : "regular"} />
+          </div>
+        ) : undefined}
         <div
           className="tab-title"
           style={{
